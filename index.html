@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Jal Mercadinho</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body { background-color: #dee2e6; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        .container-principal { max-width: 1100px; margin: 20px auto; }
+        .card { border-radius: 12px; border: none; box-shadow: 0 5px 20px rgba(0,0,0,0.15); }
+        .bg-mercado { background-color: #198754; color: white; border-radius: 12px 12px 0 0; padding: 20px; }
+        .tabela-precos { font-size: 1.2rem; }
+        .btn-add { height: 100%; font-weight: bold; }
+        .total-box { background-color: #198754; color: white; padding: 20px; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container-principal">
+    <div class="card">
+        <div class="bg-mercado text-center">
+            <h1 class="fw-bold mb-0">JAL MERCADINHO</h1>
+            <p class="mb-0">WhatsApp: (81) 99379-8471 | Controle de Separação e Venda</p>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="row">
+                <div class="col-md-5 border-end">
+                    <h5 class="fw-bold mb-3 text-success">1. Dados da Entrega</h5>
+                    <div class="row g-3">
+                        <div class="col-12"><label class="form-label small fw-bold">Nome do Cliente</label><input type="text" id="clienteNome" class="form-control" placeholder="Maria Silva"></div>
+                        <div class="col-9"><label class="form-label small fw-bold">Endereço/Rua</label><input type="text" id="clienteEnd" class="form-control" placeholder="Rua exemplo"></div>
+                        <div class="col-3"><label class="form-label small fw-bold">Nº</label><input type="text" id="clienteNum" class="form-control" placeholder="123"></div>
+                        <div class="col-12"><label class="form-label small fw-bold">Ponto de Referência</label><input type="text" id="clienteRef" class="form-control" placeholder="Perto da padaria..."></div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Pagamento</label>
+                            <select id="formaPagamento" class="form-select"><option value="Dinheiro">Dinheiro</option><option value="Pix">Pix</option><option value="Cartão">Cartão</option></select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Status</label>
+                            <select id="statusPagamento" class="form-select"><option value="PENDENTE">Pendente</option><option value="PAGO">Já Pago</option></select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-7 ps-md-4">
+                    <h5 class="fw-bold mb-3 text-success">2. Itens (Aperte Enter no preço para add)</h5>
+                    <div class="row g-2 mb-4 bg-light p-3 rounded border text-dark">
+                        <div class="col-7"><input type="text" id="itemDesc" class="form-control form-control-lg" placeholder="Nome do produto"></div>
+                        <div class="col-3"><input type="number" id="itemValor" class="form-control form-control-lg" placeholder="R$" onkeydown="verificarEnter(event)"></div>
+                        <div class="col-2"><button onclick="adicionarItem()" class="btn btn-dark btn-add w-100">Add</button></div>
+                    </div>
+
+                    <div style="max-height: 350px; overflow-y: auto;">
+                        <table class="table table-hover tabela-precos">
+                            <thead class="table-dark">
+                                <tr><th>Produto</th><th width="150">Valor</th><th width="50"></th></tr>
+                            </thead>
+                            <tbody id="corpoTabela"></tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="total-box d-flex justify-content-between align-items-center mt-3">
+                        <h4 class="mb-0 fw-bold">TOTAL GERAL:</h4>
+                        <h2 class="mb-0 fw-bold" id="totalExibido">R$ 0,00</h2>
+                    </div>
+
+                    <button onclick="gerarCupomPDF()" class="btn btn-warning btn-lg w-100 mt-4 fw-bold shadow">
+                        🖨️ GERAR CUPOM COM CHECKLIST
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let itens = [];
+    let totalGeral = 0;
+
+    function verificarEnter(event) { if (event.key === 'Enter') { event.preventDefault(); adicionarItem(); } }
+
+    function adicionarItem() {
+        const descInput = document.getElementById('itemDesc');
+        const valorInput = document.getElementById('itemValor');
+        const desc = descInput.value;
+        const valor = parseFloat(valorInput.value);
+        if (desc && !isNaN(valor)) {
+            itens.push({ desc, valor });
+            atualizarTabela();
+            descInput.value = ''; valorInput.value = ''; descInput.focus();
+        }
+    }
+
+    function atualizarTabela() {
+        const corpo = document.getElementById('corpoTabela');
+        corpo.innerHTML = ''; totalGeral = 0;
+        itens.forEach((item, index) => {
+            totalGeral += item.valor;
+            corpo.innerHTML += `<tr><td class="fw-bold">${item.desc}</td><td class="text-success fw-bold">R$ ${item.valor.toFixed(2)}</td><td><button onclick="removerItem(${index})" class="btn btn-sm btn-danger">X</button></td></tr>`;
+        });
+        document.getElementById('totalExibido').innerText = `R$ ${totalGeral.toLocaleString('pt-br', {minimumFractionDigits: 2})}`;
+    }
+
+    function removerItem(index) { itens.splice(index, 1); atualizarTabela(); }
+
+    function gerarCupomPDF() {
+        const { jsPDF } = window.jspdf;
+        const larguraPapel = 80;
+        const alturaPapel = 165 + (itens.length * 10); 
+        const doc = new jsPDF({ unit: "mm", format: [larguraPapel, alturaPapel] });
+
+        let y = 10;
+        doc.setFont("courier", "bold");
+        doc.setFontSize(11);
+        doc.text("JAL MERCADINHO", 40, y, { align: 'center' });
+        y += 5;
+        doc.setFontSize(8);
+        doc.text("(81) 99379-8471", 40, y, { align: 'center' });
+        y += 4;
+        doc.text("------------------------------------------", 40, y, { align: 'center' });
+        
+        y += 5;
+        doc.setFont("courier", "bold");
+        doc.text("PARA ENTREGA:", 5, y);
+        y += 4;
+        doc.setFont("courier", "normal");
+        doc.text(`CLIENTE: ${document.getElementById('clienteNome').value.toUpperCase()}`, 5, y);
+        y += 4;
+        doc.text(`END: ${document.getElementById('clienteEnd').value}, ${document.getElementById('clienteNum').value}`, 5, y);
+        y += 4;
+        doc.text(`REF: ${document.getElementById('clienteRef').value}`, 5, y);
+        y += 5;
+        doc.text("------------------------------------------", 40, y, { align: 'center' });
+
+        y += 5;
+        doc.setFont("courier", "bold");
+        doc.text("SEPARAR ITENS", 5, y); // Título da seção de picking
+        doc.text("VALOR", 75, y, { align: 'right' });
+        
+        itens.forEach(item => {
+            y += 6;
+            doc.setFont("courier", "normal");
+            // [ ] Adicionado antes do nome do produto
+            let itemComCheck = "[ ] " + item.desc.substring(0, 18);
+            doc.text(itemComCheck, 5, y);
+            doc.text(item.valor.toFixed(2), 75, y, { align: 'right' });
+        });
+
+        y += 7;
+        doc.text("------------------------------------------", 40, y, { align: 'center' });
+        y += 6;
+        doc.setFontSize(10);
+        doc.setFont("courier", "bold");
+        doc.text(`TOTAL: R$ ${totalGeral.toFixed(2)}`, 75, y, { align: 'right' });
+        
+        y += 8;
+        doc.setFontSize(8);
+        doc.text(`PAGAMENTO: ${document.getElementById('formaPagamento').value}`, 5, y);
+        y += 4;
+        doc.text(`STATUS: ${document.getElementById('statusPagamento').value}`, 5, y);
+        
+        y += 10;
+        doc.setFont("courier", "bold");
+        doc.text("CONFERIDO POR: _______________", 40, y, { align: 'center' });
+
+        doc.save(`Cupom_Jal_${document.getElementById('clienteNome').value || 'Venda'}.pdf`);
+    }
+</script>
+</body>
+</html>
