@@ -13,15 +13,7 @@
         .bg-mercado { background-color: #198754; color: white; border-radius: 12px 12px 0 0; padding: 20px; }
         input, select { text-transform: uppercase; font-weight: bold; }
         .total-box { background-color: #198754; color: white; padding: 20px; border-radius: 10px; }
-        
-        /* Estilização da Tabela de Edição */
-        .table-edit input {
-            border: 1px solid #ced4da;
-            border-radius: 4px;
-            padding: 4px;
-            width: 70px;
-            text-align: center;
-        }
+        .table-edit input { border: 1px solid #ced4da; border-radius: 4px; padding: 4px; width: 70px; text-align: center; }
         .moeda-prefixo { font-weight: bold; color: #198754; margin-right: 2px; }
     </style>
 </head>
@@ -63,7 +55,6 @@
 
                 <div class="col-md-7 ps-md-4">
                     <h5 class="fw-bold mb-3 text-success border-bottom pb-2">2. PRODUTOS</h5>
-                    
                     <div class="row g-2 mb-4 bg-light p-3 rounded border">
                         <div class="col-2"><label class="form-label small fw-bold">QTD</label><input type="number" id="itemQtd" class="form-control form-control-lg next-enter" value="1"></div>
                         <div class="col-6"><label class="form-label small fw-bold">DESCRIÇÃO</label><input type="text" id="itemDesc" class="form-control form-control-lg next-enter" placeholder="NOME DO ITEM"></div>
@@ -87,7 +78,7 @@
                     
                     <div class="total-box d-flex justify-content-between align-items-center mt-3">
                         <h4 class="mb-0 fw-bold">TOTAL GERAL:</h4>
-                        <h2 class="mb-0 fw-bold" id="totalExibido text-warning">R$ 0,00</h2>
+                        <h2 class="mb-0 fw-bold" id="totalExibido">R$ 0,00</h2>
                     </div>
 
                     <button onclick="gerarCupomPDF()" class="btn btn-warning btn-lg w-100 mt-4 fw-bold shadow">
@@ -103,7 +94,6 @@
     let itens = [];
     let totalGeral = 0;
 
-    // Navegação com Enter
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Enter' && e.target.classList.contains('next-enter')) {
             e.preventDefault();
@@ -134,8 +124,10 @@
 
     function atualizarTabela() {
         const corpo = document.getElementById('corpoTabela');
+        const totalDisplay = document.getElementById('totalExibido'); // Referência corrigida
         corpo.innerHTML = '';
         totalGeral = 0;
+
         itens.forEach((item, index) => {
             const subtotal = item.qtd * item.valorUn;
             totalGeral += subtotal;
@@ -148,7 +140,8 @@
                     <td><button onclick="removerItem(${index})" class="btn btn-sm btn-outline-danger border-0">✕</button></td>
                 </tr>`;
         });
-        document.getElementById('totalExibido').innerText = `R$ ${totalGeral.toLocaleString('pt-br', {minimumFractionDigits: 2})}`;
+        
+        totalDisplay.innerText = `R$ ${totalGeral.toLocaleString('pt-br', {minimumFractionDigits: 2})}`;
     }
 
     function editarItem(index, campo, valor) {
@@ -192,16 +185,10 @@
         itens.forEach(item => {
             y += 7;
             doc.setFont("courier", "bold");
-            // [ ] + Espaço + Quantidade + X + Espaço + Nome
             let linhaProduto = `[ ] ${item.qtd}X  ${item.desc}`;
-            
-            // Quebra o texto se for muito longo
             let splitDesc = doc.splitTextToSize(linhaProduto, 55); 
             doc.text(splitDesc, 5, y);
-            
-            // Valor alinhado à direita na mesma linha do início do produto
             doc.text((item.qtd * item.valorUn).toFixed(2), 75, y, { align: 'right' });
-            
             y += (splitDesc.length - 1) * 4;
         });
 
@@ -223,5 +210,3 @@
 </script>
 </body>
 </html>
-
-
