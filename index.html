@@ -11,8 +11,9 @@
         .container-principal { max-width: 1100px; margin: 20px auto; }
         .card { border-radius: 12px; border: none; box-shadow: 0 5px 20px rgba(0,0,0,0.15); }
         .bg-mercado { background-color: #198754; color: white; border-radius: 12px 12px 0 0; padding: 20px; }
-        .tabela-precos { font-size: 1.2rem; }
-        .btn-add { height: 100%; font-weight: bold; }
+        /* Força CAPS LOCK nos inputs */
+        input, select, textarea { text-transform: uppercase; }
+        .tabela-precos { font-size: 1.1rem; }
         .total-box { background-color: #198754; color: white; padding: 20px; border-radius: 10px; }
     </style>
 </head>
@@ -22,7 +23,7 @@
     <div class="card">
         <div class="bg-mercado text-center">
             <h1 class="fw-bold mb-0">JAL MERCADINHO</h1>
-            <p class="mb-0">WhatsApp: (81) 99379-8471 | Controle de Separação e Venda</p>
+            <p class="mb-0">WhatsApp: (81) 99379-8471 | Controle de Separação</p>
         </div>
 
         <div class="card-body p-4">
@@ -30,33 +31,61 @@
                 <div class="col-md-5 border-end">
                     <h5 class="fw-bold mb-3 text-success">1. Dados da Entrega</h5>
                     <div class="row g-3">
-                        <div class="col-12"><label class="form-label small fw-bold">Nome do Cliente</label><input type="text" id="clienteNome" class="form-control" placeholder="Maria Silva"></div>
-                        <div class="col-9"><label class="form-label small fw-bold">Endereço/Rua</label><input type="text" id="clienteEnd" class="form-control" placeholder="Rua exemplo"></div>
-                        <div class="col-3"><label class="form-label small fw-bold">Nº</label><input type="text" id="clienteNum" class="form-control" placeholder="123"></div>
-                        <div class="col-12"><label class="form-label small fw-bold">Ponto de Referência</label><input type="text" id="clienteRef" class="form-control" placeholder="Perto da padaria..."></div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold">Nome do Cliente</label>
+                            <input type="text" id="clienteNome" class="form-control next-enter" placeholder="NOME DO CLIENTE">
+                        </div>
+                        <div class="col-9">
+                            <label class="form-label small fw-bold">Endereço/Rua</label>
+                            <input type="text" id="clienteEnd" class="form-control next-enter" placeholder="RUA">
+                        </div>
+                        <div class="col-3">
+                            <label class="form-label small fw-bold">Nº</label>
+                            <input type="text" id="clienteNum" class="form-control next-enter" placeholder="Nº">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold">Ponto de Referência</label>
+                            <input type="text" id="clienteRef" class="form-control next-enter" placeholder="REFERÊNCIA">
+                        </div>
                         <div class="col-6">
                             <label class="form-label small fw-bold">Pagamento</label>
-                            <select id="formaPagamento" class="form-select"><option value="Dinheiro">Dinheiro</option><option value="Pix">Pix</option><option value="Cartão">Cartão</option></select>
+                            <select id="formaPagamento" class="form-select next-enter">
+                                <option value="DINHEIRO">DINHEIRO</option>
+                                <option value="PIX">PIX</option>
+                                <option value="CARTÃO">CARTÃO</option>
+                            </select>
                         </div>
                         <div class="col-6">
                             <label class="form-label small fw-bold">Status</label>
-                            <select id="statusPagamento" class="form-select"><option value="PENDENTE">Pendente</option><option value="PAGO">Já Pago</option></select>
+                            <select id="statusPagamento" class="form-select next-enter">
+                                <option value="PENDENTE">PENDENTE</option>
+                                <option value="PAGO">JÁ PAGO</option>
+                            </select>
                         </div>
                     </div>
                 </div>
 
                 <div class="col-md-7 ps-md-4">
-                    <h5 class="fw-bold mb-3 text-success">2. Itens (Aperte Enter no preço para add)</h5>
-                    <div class="row g-2 mb-4 bg-light p-3 rounded border text-dark">
-                        <div class="col-7"><input type="text" id="itemDesc" class="form-control form-control-lg" placeholder="Nome do produto"></div>
-                        <div class="col-3"><input type="number" id="itemValor" class="form-control form-control-lg" placeholder="R$" onkeydown="verificarEnter(event)"></div>
-                        <div class="col-2"><button onclick="adicionarItem()" class="btn btn-dark btn-add w-100">Add</button></div>
+                    <h5 class="fw-bold mb-3 text-success">2. Itens (Aperte Enter para navegar)</h5>
+                    <div class="row g-2 mb-4 bg-light p-3 rounded border">
+                        <div class="col-2">
+                            <label class="form-label small fw-bold">Qtd</label>
+                            <input type="number" id="itemQtd" class="form-control form-control-lg next-enter" value="1">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Descrição</label>
+                            <input type="text" id="itemDesc" class="form-control form-control-lg next-enter" placeholder="PRODUTO">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small fw-bold">V. Unit R$</label>
+                            <input type="number" id="itemValor" class="form-control form-control-lg" placeholder="0.00" onkeydown="verificarEnterFinal(event)">
+                        </div>
                     </div>
 
-                    <div style="max-height: 350px; overflow-y: auto;">
+                    <div style="max-height: 300px; overflow-y: auto;">
                         <table class="table table-hover tabela-precos">
                             <thead class="table-dark">
-                                <tr><th>Produto</th><th width="150">Valor</th><th width="50"></th></tr>
+                                <tr><th>Qtd</th><th>Produto</th><th>Subtotal</th><th width="50"></th></tr>
                             </thead>
                             <tbody id="corpoTabela"></tbody>
                         </table>
@@ -68,7 +97,7 @@
                     </div>
 
                     <button onclick="gerarCupomPDF()" class="btn btn-warning btn-lg w-100 mt-4 fw-bold shadow">
-                        🖨️ GERAR CUPOM COM CHECKLIST
+                        🖨️ GERAR CUPOM EM CAPSLOCK
                     </button>
                 </div>
             </div>
@@ -80,26 +109,59 @@
     let itens = [];
     let totalGeral = 0;
 
-    function verificarEnter(event) { if (event.key === 'Enter') { event.preventDefault(); adicionarItem(); } }
+    // Lógica para pular de campo com Enter
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && e.target.classList.contains('next-enter')) {
+            e.preventDefault();
+            const inputs = Array.from(document.querySelectorAll('.next-enter, #itemValor'));
+            const index = inputs.indexOf(e.target);
+            if (index > -1 && index < inputs.length - 1) {
+                inputs[index + 1].focus();
+            }
+        }
+    });
+
+    function verificarEnterFinal(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            adicionarItem();
+        }
+    }
 
     function adicionarItem() {
+        const qtdInput = document.getElementById('itemQtd');
         const descInput = document.getElementById('itemDesc');
         const valorInput = document.getElementById('itemValor');
-        const desc = descInput.value;
-        const valor = parseFloat(valorInput.value);
-        if (desc && !isNaN(valor)) {
-            itens.push({ desc, valor });
+        
+        const qtd = parseFloat(qtdInput.value) || 1;
+        const desc = descInput.value.toUpperCase();
+        const valorUn = parseFloat(valorInput.value);
+
+        if (desc && !isNaN(valorUn)) {
+            const subtotal = qtd * valorUn;
+            itens.push({ qtd, desc, valorUn, subtotal });
             atualizarTabela();
-            descInput.value = ''; valorInput.value = ''; descInput.focus();
+            
+            // Limpa campos de itens e volta para Qtd
+            descInput.value = '';
+            valorInput.value = '';
+            qtdInput.value = '1';
+            qtdInput.focus();
         }
     }
 
     function atualizarTabela() {
         const corpo = document.getElementById('corpoTabela');
-        corpo.innerHTML = ''; totalGeral = 0;
+        corpo.innerHTML = '';
+        totalGeral = 0;
         itens.forEach((item, index) => {
-            totalGeral += item.valor;
-            corpo.innerHTML += `<tr><td class="fw-bold">${item.desc}</td><td class="text-success fw-bold">R$ ${item.valor.toFixed(2)}</td><td><button onclick="removerItem(${index})" class="btn btn-sm btn-danger">X</button></td></tr>`;
+            totalGeral += item.subtotal;
+            corpo.innerHTML += `<tr>
+                <td>${item.qtd}</td>
+                <td class="fw-bold">${item.desc}</td>
+                <td class="text-success fw-bold">R$ ${item.subtotal.toFixed(2)}</td>
+                <td><button onclick="removerItem(${index})" class="btn btn-sm btn-danger">X</button></td>
+            </tr>`;
         });
         document.getElementById('totalExibido').innerText = `R$ ${totalGeral.toLocaleString('pt-br', {minimumFractionDigits: 2})}`;
     }
@@ -109,64 +171,69 @@
     function gerarCupomPDF() {
         const { jsPDF } = window.jspdf;
         const larguraPapel = 80;
-        const alturaPapel = 165 + (itens.length * 10); 
+        const alturaPapel = 170 + (itens.length * 15); 
         const doc = new jsPDF({ unit: "mm", format: [larguraPapel, alturaPapel] });
 
         let y = 10;
         doc.setFont("courier", "bold");
-        doc.setFontSize(11);
+        doc.setFontSize(12);
         doc.text("JAL MERCADINHO", 40, y, { align: 'center' });
+        
         y += 5;
-        doc.setFontSize(8);
+        doc.setFontSize(9);
         doc.text("(81) 99379-8471", 40, y, { align: 'center' });
-        y += 4;
+        y += 5;
         doc.text("------------------------------------------", 40, y, { align: 'center' });
         
         y += 5;
-        doc.setFont("courier", "bold");
-        doc.text("PARA ENTREGA:", 5, y);
+        doc.text("ENTREGA PARA:", 5, y);
         y += 4;
-        doc.setFont("courier", "normal");
         doc.text(`CLIENTE: ${document.getElementById('clienteNome').value.toUpperCase()}`, 5, y);
         y += 4;
-        doc.text(`END: ${document.getElementById('clienteEnd').value}, ${document.getElementById('clienteNum').value}`, 5, y);
+        doc.text(`END: ${document.getElementById('clienteEnd').value.toUpperCase()}, ${document.getElementById('clienteNum').value}`, 5, y);
         y += 4;
-        doc.text(`REF: ${document.getElementById('clienteRef').value}`, 5, y);
+        doc.text(`REF: ${document.getElementById('clienteRef').value.toUpperCase()}`, 5, y);
+        
         y += 5;
         doc.text("------------------------------------------", 40, y, { align: 'center' });
 
         y += 5;
-        doc.setFont("courier", "bold");
-        doc.text("SEPARAR ITENS", 5, y); // Título da seção de picking
-        doc.text("VALOR", 75, y, { align: 'right' });
+        doc.text("SEPARAÇÃO (PICKING)", 5, y);
+        doc.text("TOTAL", 75, y, { align: 'right' });
         
         itens.forEach(item => {
             y += 6;
-            doc.setFont("courier", "normal");
-            // [ ] Adicionado antes do nome do produto
-            let itemComCheck = "[ ] " + item.desc.substring(0, 18);
-            doc.text(itemComCheck, 5, y);
-            doc.text(item.valor.toFixed(2), 75, y, { align: 'right' });
+            // [ ] + Qtd + Nome
+            let prefixo = `[ ] ${item.qtd}X `;
+            doc.text(prefixo, 5, y);
+            
+            // Lógica para o nome do produto não cortar (quebra de linha)
+            let descParaExibir = item.desc;
+            let splitDesc = doc.splitTextToSize(descParaExibir, 45); // Espaço para o nome
+            doc.text(splitDesc, 18, y);
+            
+            doc.text(item.subtotal.toFixed(2), 75, y, { align: 'right' });
+            
+            // Ajusta o Y caso o nome tenha mais de uma linha
+            y += (splitDesc.length - 1) * 4;
         });
 
-        y += 7;
+        y += 8;
         doc.text("------------------------------------------", 40, y, { align: 'center' });
         y += 6;
-        doc.setFontSize(10);
-        doc.setFont("courier", "bold");
-        doc.text(`TOTAL: R$ ${totalGeral.toFixed(2)}`, 75, y, { align: 'right' });
+        doc.setFontSize(11);
+        doc.text(`TOTAL GERAL: R$ ${totalGeral.toFixed(2)}`, 75, y, { align: 'right' });
         
         y += 8;
-        doc.setFontSize(8);
+        doc.setFontSize(9);
         doc.text(`PAGAMENTO: ${document.getElementById('formaPagamento').value}`, 5, y);
         y += 4;
         doc.text(`STATUS: ${document.getElementById('statusPagamento').value}`, 5, y);
         
-        y += 10;
-        doc.setFont("courier", "bold");
+        y += 12;
         doc.text("CONFERIDO POR: _______________", 40, y, { align: 'center' });
 
-        doc.save(`Cupom_Jal_${document.getElementById('clienteNome').value || 'Venda'}.pdf`);
+        doc.save(`CUPOM_JAL_${document.getElementById('clienteNome').value || 'VENDA'}.pdf`);
     }
 </script>
 </body>
