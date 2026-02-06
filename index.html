@@ -147,6 +147,111 @@
             valorInput.value = '';
             qtdInput.value = '1';
             qtdInput.focus();
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Jal Mercadinho</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body { background-color: #dee2e6; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        .container-principal { max-width: 1100px; margin: 20px auto; }
+        .card { border-radius: 12px; border: none; box-shadow: 0 5px 20px rgba(0,0,0,0.15); }
+        .bg-mercado { background-color: #198754; color: white; border-radius: 12px 12px 0 0; padding: 20px; }
+        input, select, textarea { text-transform: uppercase; }
+        .tabela-precos { font-size: 1.1rem; }
+        .total-box { background-color: #198754; color: white; padding: 20px; border-radius: 10px; }
+        /* Destaque para campos editáveis na tabela */
+        .input-edit { width: 80px; border: 1px solid #ccc; border-radius: 4px; padding: 2px 5px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container-principal">
+    <div class="card">
+        <div class="bg-mercado text-center">
+            <h1 class="fw-bold mb-0">JAL MERCADINHO</h1>
+            <p class="mb-0">WhatsApp: (81) 99379-8471 | Controle de Separação</p>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="row">
+                <div class="col-md-5 border-end">
+                    <h5 class="fw-bold mb-3 text-success">1. Dados da Entrega</h5>
+                    <div class="row g-3">
+                        <div class="col-12"><label class="form-label small fw-bold">Nome do Cliente</label><input type="text" id="clienteNome" class="form-control next-enter" placeholder="NOME DO CLIENTE"></div>
+                        <div class="col-9"><label class="form-label small fw-bold">Endereço/Rua</label><input type="text" id="clienteEnd" class="form-control next-enter" placeholder="RUA"></div>
+                        <div class="col-3"><label class="form-label small fw-bold">Nº</label><input type="text" id="clienteNum" class="form-control next-enter" placeholder="Nº"></div>
+                        <div class="col-12"><label class="form-label small fw-bold">Ponto de Referência</label><input type="text" id="clienteRef" class="form-control next-enter" placeholder="REFERÊNCIA"></div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Pagamento</label>
+                            <select id="formaPagamento" class="form-select next-enter"><option value="DINHEIRO">DINHEIRO</option><option value="PIX">PIX</option><option value="CARTÃO">CARTÃO</option></select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Status</label>
+                            <select id="statusPagamento" class="form-select next-enter"><option value="PENDENTE">PENDENTE</option><option value="PAGO">JÁ PAGO</option></select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-7 ps-md-4">
+                    <h5 class="fw-bold mb-3 text-success">2. Itens (Aperte Enter para navegar)</h5>
+                    <div class="row g-2 mb-4 bg-light p-3 rounded border">
+                        <div class="col-2"><label class="form-label small fw-bold">Qtd</label><input type="number" id="itemQtd" class="form-control form-control-lg next-enter" value="1"></div>
+                        <div class="col-6"><label class="form-label small fw-bold">Descrição</label><input type="text" id="itemDesc" class="form-control form-control-lg next-enter" placeholder="PRODUTO"></div>
+                        <div class="col-4"><label class="form-label small fw-bold">V. Unit R$</label><input type="number" id="itemValor" class="form-control form-control-lg" placeholder="0.00" onkeydown="verificarEnterFinal(event)"></div>
+                    </div>
+
+                    <div style="max-height: 300px; overflow-y: auto;">
+                        <table class="table table-hover tabela-precos">
+                            <thead class="table-dark">
+                                <tr><th>Qtd</th><th>Produto</th><th>V.Unit</th><th>Subtotal</th><th width="50"></th></tr>
+                            </thead>
+                            <tbody id="corpoTabela"></tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="total-box d-flex justify-content-between align-items-center mt-3">
+                        <h4 class="mb-0 fw-bold">TOTAL GERAL:</h4>
+                        <h2 class="mb-0 fw-bold" id="totalExibido">R$ 0,00</h2>
+                    </div>
+
+                    <button onclick="gerarCupomPDF()" class="btn btn-warning btn-lg w-100 mt-4 fw-bold shadow">🖨️ GERAR CUPOM EM CAPSLOCK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let itens = [];
+    let totalGeral = 0;
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && e.target.classList.contains('next-enter')) {
+            e.preventDefault();
+            const inputs = Array.from(document.querySelectorAll('.next-enter, #itemValor'));
+            const index = inputs.indexOf(e.target);
+            if (index > -1 && index < inputs.length - 1) inputs[index + 1].focus();
+        }
+    });
+
+    function verificarEnterFinal(event) { if (event.key === 'Enter') { event.preventDefault(); adicionarItem(); } }
+
+    function adicionarItem() {
+        const qtd = parseFloat(document.getElementById('itemQtd').value) || 1;
+        const desc = document.getElementById('itemDesc').value.toUpperCase();
+        const valorUn = parseFloat(document.getElementById('itemValor').value);
+
+        if (desc && !isNaN(valorUn)) {
+            itens.push({ qtd, desc, valorUn });
+            atualizarTabela();
+            document.getElementById('itemDesc').value = '';
+            document.getElementById('itemValor').value = '';
+            document.getElementById('itemQtd').value = '1';
+            document.getElementById('itemQtd').focus();
         }
     }
 
@@ -155,15 +260,22 @@
         corpo.innerHTML = '';
         totalGeral = 0;
         itens.forEach((item, index) => {
-            totalGeral += item.subtotal;
+            const subtotal = item.qtd * item.valorUn;
+            totalGeral += subtotal;
             corpo.innerHTML += `<tr>
-                <td>${item.qtd}</td>
+                <td><input type="number" class="input-edit" value="${item.qtd}" onchange="editarItem(${index}, 'qtd', this.value)"></td>
                 <td class="fw-bold">${item.desc}</td>
-                <td class="text-success fw-bold">R$ ${item.subtotal.toFixed(2)}</td>
+                <td><input type="number" class="input-edit" value="${item.valorUn.toFixed(2)}" onchange="editarItem(${index}, 'valorUn', this.value)"></td>
+                <td class="text-success fw-bold">R$ ${subtotal.toFixed(2)}</td>
                 <td><button onclick="removerItem(${index})" class="btn btn-sm btn-danger">X</button></td>
             </tr>`;
         });
         document.getElementById('totalExibido').innerText = `R$ ${totalGeral.toLocaleString('pt-br', {minimumFractionDigits: 2})}`;
+    }
+
+    function editarItem(index, campo, valor) {
+        itens[index][campo] = parseFloat(valor) || 0;
+        atualizarTabela();
     }
 
     function removerItem(index) { itens.splice(index, 1); atualizarTabela(); }
@@ -178,7 +290,6 @@
         doc.setFont("courier", "bold");
         doc.setFontSize(12);
         doc.text("JAL MERCADINHO", 40, y, { align: 'center' });
-        
         y += 5;
         doc.setFontSize(9);
         doc.text("(81) 99379-8471", 40, y, { align: 'center' });
@@ -193,7 +304,6 @@
         doc.text(`END: ${document.getElementById('clienteEnd').value.toUpperCase()}, ${document.getElementById('clienteNum').value}`, 5, y);
         y += 4;
         doc.text(`REF: ${document.getElementById('clienteRef').value.toUpperCase()}`, 5, y);
-        
         y += 5;
         doc.text("------------------------------------------", 40, y, { align: 'center' });
 
@@ -202,19 +312,17 @@
         doc.text("TOTAL", 75, y, { align: 'right' });
         
         itens.forEach(item => {
-            y += 6;
-            // [ ] + Qtd + Nome
-            let prefixo = `[ ] ${item.qtd}X `;
-            doc.text(prefixo, 5, y);
+            y += 7;
+            doc.setFont("courier", "bold");
+            // [ ] + Qtd com mais espaço
+            let infoQtd = `[ ]  ${item.qtd} UN X`;
+            doc.text(infoQtd, 5, y);
             
-            // Lógica para o nome do produto não cortar (quebra de linha)
-            let descParaExibir = item.desc;
-            let splitDesc = doc.splitTextToSize(descParaExibir, 45); // Espaço para o nome
-            doc.text(splitDesc, 18, y);
+            // Nome do produto com recuo maior para não colar na Qtd
+            let splitDesc = doc.splitTextToSize(item.desc, 40); 
+            doc.text(splitDesc, 22, y);
             
-            doc.text(item.subtotal.toFixed(2), 75, y, { align: 'right' });
-            
-            // Ajusta o Y caso o nome tenha mais de uma linha
+            doc.text((item.qtd * item.valorUn).toFixed(2), 75, y, { align: 'right' });
             y += (splitDesc.length - 1) * 4;
         });
 
@@ -223,13 +331,11 @@
         y += 6;
         doc.setFontSize(11);
         doc.text(`TOTAL GERAL: R$ ${totalGeral.toFixed(2)}`, 75, y, { align: 'right' });
-        
         y += 8;
         doc.setFontSize(9);
         doc.text(`PAGAMENTO: ${document.getElementById('formaPagamento').value}`, 5, y);
         y += 4;
         doc.text(`STATUS: ${document.getElementById('statusPagamento').value}`, 5, y);
-        
         y += 12;
         doc.text("CONFERIDO POR: _______________", 40, y, { align: 'center' });
 
